@@ -26,7 +26,7 @@ export const initialContactFormState: ContactFormState = {
   values: { name: "", email: "", message: "" },
 };
 
-function isValidEmail(email: string): boolean {
+export function isValidEmail(email: string): boolean {
   const parts = email.split("@");
   if (parts.length !== 2) {
     return false;

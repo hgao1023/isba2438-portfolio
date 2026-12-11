@@ -19,6 +19,7 @@ const en = {
     contacts: "Contact messages",
     projects: "Projects",
     schedule: "My schedule",
+    bookings: "Bookings",
     back: "← Back to admin",
   },
   home: {
@@ -304,15 +305,25 @@ const en = {
   },
   schedulePage: {
     title: "My Schedule",
-    intro: "A list of my busy time slots, so you know when I'm free.",
+    intro:
+      "Open time slots you can book for a one-on-one chat. Pick a slot and it's yours.",
     loading: "Loading the schedule…",
     error: "Couldn't load the schedule. Please try again later.",
-    empty: "No busy time slots right now.",
+    empty: "No open time slots right now.",
+    book: "Book",
+    booked: "Booked",
+    name: "Your name",
+    email: "Your email",
+    topic: "What do you want to talk about?",
+    confirm: "Confirm booking",
+    cancel: "Cancel",
+    success: "Time slot booked. I'm looking forward to it!",
+    bookingFailed: "The booking couldn't be completed. Please try again later.",
   },
   scheduleAdmin: {
     title: "Manage my schedule",
     intro:
-      "Add, edit, or delete busy time slots. Visitors see them on the My Schedule page.",
+      "Add, edit, or delete bookable time slots. Visitors can book them on the My Schedule page.",
     date: "Date",
     startTime: "Start time",
     endTime: "End time",
@@ -326,6 +337,7 @@ const en = {
     successAdd: "Time slot added.",
     successEdit: "Time slot updated.",
     successDelete: "Time slot deleted.",
+    bookedBy: "Booked by",
     serverError:
       "The schedule couldn't be saved — the server seems unreachable. Please try again later.",
     errors: {
@@ -342,6 +354,41 @@ const en = {
       endOrder: "End time must be after start time.",
       slotString: "What you're doing must be a string.",
       slotEmpty: "What you're doing can't be empty.",
+      slotBooked:
+        "This time slot already has a booking, so it can't be deleted.",
+    },
+  },
+  bookingsAdmin: {
+    title: "Manage bookings",
+    intro:
+      "Every booked time slot with the visitor's details. Canceling a booking frees the slot again.",
+    loading: "Loading bookings…",
+    error: "Couldn't load the bookings. Please try again later.",
+    empty: "No bookings yet.",
+    cancel: "Cancel booking",
+    confirmCancel: "Cancel this booking? The time slot will be open again.",
+    successCancel: "Booking canceled. The time slot is open again.",
+    serverError:
+      "The booking couldn't be canceled — the server seems unreachable. Please try again later.",
+  },
+  booking: {
+    errorBanner: "Your booking was not saved. Please fix the errors below.",
+    errors: {
+      slotString: "Time slot must be a string.",
+      slotInvalid: "Please pick one of the available time slots.",
+      slotPast: "This time slot is in the past and can no longer be booked.",
+      nameString: "Name must be a string.",
+      nameEmpty: "Name can't be empty.",
+      nameLength: "Name must be at most 80 characters.",
+      emailString: "Email must be a string.",
+      emailEmpty: "Email can't be empty.",
+      emailFormat: "Email must be a valid email address.",
+      emailLength: "Email must be at most 254 characters.",
+      topicString: "Topic must be a string.",
+      topicEmpty: "Topic can't be empty.",
+      topicLength: "Topic must be at most 200 characters.",
+      slotBooked:
+        "This time slot has already been booked. Please pick another one.",
     },
   },
 };
@@ -365,6 +412,7 @@ const zh: typeof en = {
     contacts: "联系留言",
     projects: "项目",
     schedule: "我的日程",
+    bookings: "Bookings",
     back: "← 返回管理后台",
   },
   home: {
@@ -642,6 +690,15 @@ const zh: typeof en = {
     loading: "正在加载日程…",
     error: "日程加载失败，请稍后再试。",
     empty: "现在没有忙碌时间段。",
+    book: "Book",
+    booked: "Booked",
+    name: "Your name",
+    email: "Your email",
+    topic: "What do you want to talk about?",
+    confirm: "Confirm booking",
+    cancel: "Cancel",
+    success: "Time slot booked. I'm looking forward to it!",
+    bookingFailed: "The booking couldn't be completed. Please try again later.",
   },
   scheduleAdmin: {
     title: "管理我的日程",
@@ -660,6 +717,7 @@ const zh: typeof en = {
     successAdd: "时间段已添加。",
     successEdit: "时间段已更新。",
     successDelete: "时间段已删除。",
+    bookedBy: "Booked by",
     serverError:
       "日程未能保存——服务器似乎无法访问，请稍后再试。",
     errors: {
@@ -676,6 +734,41 @@ const zh: typeof en = {
       endOrder: "结束时间必须晚于开始时间。",
       slotString: "在忙什么必须是文本。",
       slotEmpty: "在忙什么不能为空。",
+      slotBooked:
+        "This time slot already has a booking, so it can't be deleted.",
+    },
+  },
+  bookingsAdmin: {
+    title: "Manage bookings",
+    intro:
+      "Every booked time slot with the visitor's details. Canceling a booking frees the slot again.",
+    loading: "Loading bookings…",
+    error: "Couldn't load the bookings. Please try again later.",
+    empty: "No bookings yet.",
+    cancel: "Cancel booking",
+    confirmCancel: "Cancel this booking? The time slot will be open again.",
+    successCancel: "Booking canceled. The time slot is open again.",
+    serverError:
+      "The booking couldn't be canceled — the server seems unreachable. Please try again later.",
+  },
+  booking: {
+    errorBanner: "Your booking was not saved. Please fix the errors below.",
+    errors: {
+      slotString: "Time slot must be a string.",
+      slotInvalid: "Please pick one of the available time slots.",
+      slotPast: "This time slot is in the past and can no longer be booked.",
+      nameString: "Name must be a string.",
+      nameEmpty: "Name can't be empty.",
+      nameLength: "Name must be at most 80 characters.",
+      emailString: "Email must be a string.",
+      emailEmpty: "Email can't be empty.",
+      emailFormat: "Email must be a valid email address.",
+      emailLength: "Email must be at most 254 characters.",
+      topicString: "Topic must be a string.",
+      topicEmpty: "Topic can't be empty.",
+      topicLength: "Topic must be at most 200 characters.",
+      slotBooked:
+        "This time slot has already been booked. Please pick another one.",
     },
   },
 };

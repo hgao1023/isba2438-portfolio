@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ScheduleSlot {
+  id        String   @id @default(uuid()) @db.Uuid
+  date      String
+  startTime String
+  endTime   String
+  title     String
+  booking   Booking?
+
+  @@map("schedule_slots")
+}
+
+model Visitor {
+  id        String    @id @default(uuid()) @db.Uuid
+  email     String    @unique
+  name      String
+  createdAt DateTime  @default(now())
+  bookings  Booking[]
+
+  @@map("visitors")
+}
+
+model Booking {
+  id        String       @id @default(uuid()) @db.Uuid
+  topic     String
+  slotId    String       @unique @db.Uuid
+  visitorId String       @db.Uuid
+  createdAt DateTime     @default(now())
+  slot      ScheduleSlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  visitor   Visitor      @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@index([visitorId])
+  @@map("bookings")
+}

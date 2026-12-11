@@ -2,6 +2,7 @@ import {
   deleteScheduleSlot,
   getScheduleSlot,
   updateScheduleSlot,
+  SlotBookedError,
 } from "@/lib/schedule-store";
 import { parseScheduleInput } from "@/lib/schedule";
 import { logApiResponse } from "@/lib/api-log";
@@ -72,13 +73,27 @@ export async function PUT(request: Request, { params }: Context) {
 
 export async function DELETE(request: Request, { params }: Context) {
   const { id } = await params;
+  const lang = await getLanguage();
 
-  const deleted = await deleteScheduleSlot(id);
-  if (!deleted) {
-    return logApiResponse(
-      request,
-      Response.json({ error: "Not found." }, { status: 404 }),
-    );
+  try {
+    const deleted = await deleteScheduleSlot(id);
+    if (!deleted) {
+      return logApiResponse(
+        request,
+        Response.json({ error: "Not found." }, { status: 404 }),
+      );
+    }
+  } catch (error) {
+    if (error instanceof SlotBookedError) {
+      return logApiResponse(
+        request,
+        Response.json(
+          { error: content[lang].scheduleAdmin.errors.slotBooked },
+          { status: 409 },
+        ),
+      );
+    }
+    throw error;
   }
 
   return logApiResponse(request, Response.json({ status: "success" }));

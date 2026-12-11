@@ -8,6 +8,7 @@ export default async function AdminPage() {
 
   const links = [
     { href: "/admin/blogs", label: t.blogs },
+    { href: "/admin/bookings", label: t.bookings },
     { href: "/admin/contacts", label: t.contacts },
     { href: "/admin/projects", label: t.projects },
     { href: "/admin/schedule", label: t.schedule },

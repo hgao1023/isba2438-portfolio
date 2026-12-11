@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ScheduleSlot } from "@/lib/schedule";
+import { formatScheduleParts } from "@/lib/schedule-format";
 import type { Language } from "@/lib/content";
 
 export default function ScheduleItem({
@@ -11,16 +12,7 @@ export default function ScheduleItem({
   lang: Language;
   children?: ReactNode;
 }) {
-  const locale = lang === "zh" ? "zh-CN" : "en-US";
-  const start = new Date(`${slot.date}T${slot.startTime}:00`);
-  const end = new Date(`${slot.date}T${slot.endTime}:00`);
-
-  const dateDisplay = start.toLocaleDateString(locale, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-  const timeDisplay = `${start.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })} – ${end.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`;
+  const { dateDisplay, timeDisplay } = formatScheduleParts(slot, lang);
 
   return (
     <li className="rounded-lg border border-zinc-200 px-4 py-3 dark:border-[#38383a]">

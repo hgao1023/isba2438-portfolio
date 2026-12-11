@@ -1,58 +1,79 @@
-import { dataFilePath, readJsonFile, writeJsonFile } from "@/lib/json-file";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { isUuid } from "@/lib/uuid";
 import type { ScheduleSlot, ScheduleSlotInput } from "@/lib/schedule";
 
+export class SlotBookedError extends Error {
+  constructor() {
+    super("Schedule slot already has a booking");
+  }
+}
+
+function isRecordNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"
+  );
+}
+
+function isForeignKeyConflict(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003"
+  );
+}
+
 export async function getScheduleSlots(): Promise<ScheduleSlot[]> {
-  return readJsonFile<ScheduleSlot[]>(dataFilePath("schedule.json"), []);
+  return prisma.scheduleSlot.findMany({
+    orderBy: [{ date: "asc" }, { startTime: "asc" }],
+  });
 }
 
 export async function getScheduleSlot(
   id: string,
 ): Promise<ScheduleSlot | undefined> {
-  const slots = await getScheduleSlots();
-  return slots.find((slot) => slot.id === id);
+  if (!isUuid(id)) {
+    return undefined;
+  }
+  const slot = await prisma.scheduleSlot.findUnique({ where: { id } });
+  return slot ?? undefined;
 }
 
 export async function addScheduleSlot(
   data: ScheduleSlotInput,
 ): Promise<ScheduleSlot> {
-  const dataFile = dataFilePath("schedule.json");
-  const slots = await getScheduleSlots();
-
-  const slot: ScheduleSlot = { id: crypto.randomUUID(), ...data };
-  slots.push(slot);
-
-  await writeJsonFile(dataFile, slots);
-  return slot;
+  return prisma.scheduleSlot.create({ data });
 }
 
 export async function updateScheduleSlot(
   id: string,
   data: ScheduleSlotInput,
 ): Promise<ScheduleSlot | null> {
-  const dataFile = dataFilePath("schedule.json");
-  const slots = await getScheduleSlots();
-
-  const index = slots.findIndex((slot) => slot.id === id);
-  if (index === -1) {
+  if (!isUuid(id)) {
     return null;
   }
-
-  const updated: ScheduleSlot = { id, ...data };
-  slots[index] = updated;
-
-  await writeJsonFile(dataFile, slots);
-  return updated;
+  try {
+    return await prisma.scheduleSlot.update({ where: { id }, data });
+  } catch (error) {
+    if (isRecordNotFound(error)) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function deleteScheduleSlot(id: string): Promise<boolean> {
-  const dataFile = dataFilePath("schedule.json");
-  const slots = await getScheduleSlots();
-
-  const next = slots.filter((slot) => slot.id !== id);
-  if (next.length === slots.length) {
+  if (!isUuid(id)) {
     return false;
   }
-
-  await writeJsonFile(dataFile, next);
-  return true;
+  try {
+    await prisma.scheduleSlot.delete({ where: { id } });
+    return true;
+  } catch (error) {
+    if (isRecordNotFound(error)) {
+      return false;
+    }
+    if (isForeignKeyConflict(error)) {
+      throw new SlotBookedError();
+    }
+    throw error;
+  }
 }

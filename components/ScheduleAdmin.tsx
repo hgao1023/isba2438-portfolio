@@ -12,6 +12,8 @@ import {
   type ScheduleSlot,
   type ScheduleSlotErrors,
 } from "@/lib/schedule";
+import { getApiError } from "@/lib/api-errors";
+import type { BookingWithRelations } from "@/lib/booking-store";
 import type { Language } from "@/lib/content";
 
 const inputClasses =
@@ -31,6 +33,7 @@ type ScheduleAdminLabels = {
   successAdd: string;
   successEdit: string;
   successDelete: string;
+  bookedBy: string;
   serverError: string;
   listLoading: string;
   listError: string;
@@ -61,6 +64,7 @@ export default function ScheduleAdmin({
   labels: ScheduleAdminLabels;
 }) {
   const [slots, setSlots] = useState<ScheduleSlot[] | null>(null);
+  const [bookings, setBookings] = useState<BookingWithRelations[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState<StatusMessage | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -68,15 +72,23 @@ export default function ScheduleAdmin({
   const [fieldErrors, setFieldErrors] = useState<ScheduleSlotErrors>({});
 
   const reload = useCallback(() => {
-    fetch("/api/schedule")
-      .then((response) => {
+    Promise.all([
+      fetch("/api/schedule").then((response) => {
         if (!response.ok) {
           throw new Error("Request failed");
         }
         return response.json();
-      })
-      .then((data) => {
-        setSlots(sortScheduleSlots(data));
+      }),
+      fetch("/api/bookings").then((response) => {
+        if (!response.ok) {
+          throw new Error("Request failed");
+        }
+        return response.json();
+      }),
+    ])
+      .then(([slotData, bookingData]) => {
+        setSlots(sortScheduleSlots(slotData));
+        setBookings(bookingData);
         setFailed(false);
       })
       .catch(() => setFailed(true));
@@ -137,7 +149,10 @@ export default function ScheduleAdmin({
         });
         setFieldErrors(errorData.errors);
       } else {
-        setStatus({ type: "error", text: labels.serverError });
+        setStatus({
+          type: "error",
+          text: getApiError(data) ?? labels.serverError,
+        });
       }
     } catch {
       setStatus({ type: "error", text: labels.serverError });
@@ -150,9 +165,12 @@ export default function ScheduleAdmin({
     }
     try {
       const response = await fetch(`/api/schedule/${id}`, { method: "DELETE" });
+      const data: unknown = await response.json().catch(() => null);
       setStatus({
         type: response.ok ? "success" : "error",
-        text: response.ok ? labels.successDelete : labels.serverError,
+        text: response.ok
+          ? labels.successDelete
+          : (getApiError(data) ?? labels.serverError),
       });
     } catch {
       setStatus({ type: "error", text: labels.serverError });
@@ -282,26 +300,39 @@ export default function ScheduleAdmin({
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {slots.map((slot) => (
-            <ScheduleItem key={slot.id} slot={slot} lang={lang}>
-              <div className="mt-2 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => startEdit(slot)}
-                  className="text-sm text-zinc-600 hover:underline dark:text-[#a1a1a6]"
-                >
-                  {labels.edit}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(slot.id)}
-                  className="text-sm text-red-600 hover:underline"
-                >
-                  {labels.delete}
-                </button>
-              </div>
-            </ScheduleItem>
-          ))}
+          {slots.map((slot) => {
+            const booking =
+              bookings?.find((entry) => entry.slotId === slot.id) ?? null;
+            return (
+              <ScheduleItem key={slot.id} slot={slot} lang={lang}>
+                {booking && (
+                  <p className="mt-2 text-sm text-zinc-600 dark:text-[#a1a1a6]">
+                    {labels.bookedBy}{" "}
+                    <span className="font-medium text-zinc-900 dark:text-white">
+                      {booking.visitor.name}
+                    </span>{" "}
+                    ({booking.visitor.email})
+                  </p>
+                )}
+                <div className="mt-2 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(slot)}
+                    className="text-sm text-zinc-600 hover:underline dark:text-[#a1a1a6]"
+                  >
+                    {labels.edit}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(slot.id)}
+                    className="text-sm text-red-600 hover:underline"
+                  >
+                    {labels.delete}
+                  </button>
+                </div>
+              </ScheduleItem>
+            );
+          })}
         </ul>
       )}
     </div>
